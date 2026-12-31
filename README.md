@@ -1,27 +1,31 @@
-# OpenTrail OSINT
+# OpenTrail OSINT 2.1
 
-OpenTrail OSINT is an Android toolkit for lawful, public-source research. It uses Kotlin and Jetpack Compose, keeps case notes locally, and does not require an account or analytics.
+OpenTrail is a Kotlin and Jetpack Compose Android application for lawful public-source research. The native workspace combines on-device utilities with online public-source lookups.
 
-## Tools
+## Architecture
 
-- **Mr Holmes-style username research** across public search indexes for GitHub, Reddit, Facebook, Instagram, TikTok, X, YouTube, Pinterest, Twitch, Medium, Telegram, LinkedIn and Mastodon
-- **Email OSINT** — public-index searches, public documents, GitHub and Gravatar mentions
-- **Phone OSINT** — exact-number searches, public business listings, profile mentions and spam reports
-- **Domain reconnaissance** — DNS resolution, certificate-transparency search, WHOIS/registration searches and public URL-scan references
-- **IP lookup** — search shortcuts for public AbuseIPDB, VirusTotal, GreyNoise and reverse-DNS information
-- **Public web search**, including publicly indexed Facebook pages/posts
-- **URL triage** — local URL parsing for hostname, scheme, port, path, IP literals, punycode and user-info indicators
-- **DNS lookup** — system DNS resolution
-- **Encode/decode** — URL and Base64 transformations
-- **Hash tools** — SHA-256, SHA-1 and MD5 of entered text, calculated locally
-- **Local case notes** — saved on the device
+- MainActivity — native Compose workspace with Home, Recon, Identity, Utilities, Cases and Evidence sections.
+- ReconEngine — lookup and local-analysis functions. Network operations are dispatched to an IO coroutine by the UI.
+- CaseStore — app-private local case notes.
+- EvidenceStore — app-private saved findings with query, result, capture time, source label and reference URL.
+- PdfReportExporter — creates a PDF report through Android's document picker; the user chooses where to save it.
+
+## Available tools
+
+Online public-source lookups: DNS A/AAAA, domain RDAP, public IP RDAP, Certificate Transparency via crt.sh, TLS certificate inspection, public GitHub username lookup, and email syntax/domain DNS checks.
+
+Offline tools: URL structure inspection, SHA-256, SHA-1, MD5, Base64 encode/decode, URL encode/decode, local case notes and evidence storage.
+
+## Evidence and reporting
+
+Run a tool and choose **Save finding to Evidence Locker** to preserve the query, returned result, capture timestamp, source label and (where applicable) public reference URL. The Evidence section lists saved findings and supports deletion. Export from Cases or Evidence to generate a PDF containing saved findings and case notes. The PDF is written only to the location selected in Android's document picker.
+
+Evidence is a record of what the app returned at capture time, not proof that a claim is true. Online results can change or be incomplete. Source URLs are references, not endorsements.
 
 ## Build
 
-GitHub Actions builds a debug APK on pushes to `main`. Download it from the workflow run's **Artifacts** section.
+GitHub Actions builds a debug APK. Pushes and pull requests to main trigger CI; use the workflow's Actions page to inspect build output and download the APK artifact.
 
-## Notes and responsible use
+## Privacy and responsible use
 
-Many OSINT tools from existing GitHub projects (for example, username-search and reconnaissance frameworks) are command-line Python or server-side tools, not Android libraries. OpenTrail uses its own Kotlin implementation of compatible public-source workflows rather than copying whole codebases into the app. Check the original projects' licences before reusing their code.
-
-Search shortcuts open external websites and rely on their public indexes; they do not scrape sites, bypass logins, or access private accounts. Search results may be incomplete or incorrectly attributed. DNS results reflect the current network and are not proof a domain is safe. Use public information and systems you are authorised to investigate.
+No account, analytics SDK, cloud sync or paid API key is required. Case notes and evidence are stored in app-private local preferences. Online tools send only the query needed to the named public service. Use public information lawfully and assess only systems you are authorised to investigate. OpenTrail does not bypass logins or access private accounts.
