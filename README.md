@@ -1,27 +1,37 @@
-# OpenTrail OSINT
+# OpenTrail OSINT 2.0
 
-OpenTrail OSINT is an Android toolkit for lawful, public-source research. It uses Kotlin and Jetpack Compose, keeps case notes locally, and does not require an account or analytics.
+OpenTrail is a Kotlin and Jetpack Compose Android application for lawful public-source research. The 2.0 rebuild replaces the original link-first screen with a native workspace and a small on-device research engine.
 
-## Tools
+## Architecture
 
-- **Mr Holmes-style username research** across public search indexes for GitHub, Reddit, Facebook, Instagram, TikTok, X, YouTube, Pinterest, Twitch, Medium, Telegram, LinkedIn and Mastodon
-- **Email OSINT** — public-index searches, public documents, GitHub and Gravatar mentions
-- **Phone OSINT** — exact-number searches, public business listings, profile mentions and spam reports
-- **Domain reconnaissance** — DNS resolution, certificate-transparency search, WHOIS/registration searches and public URL-scan references
-- **IP lookup** — search shortcuts for public AbuseIPDB, VirusTotal, GreyNoise and reverse-DNS information
-- **Public web search**, including publicly indexed Facebook pages/posts
-- **URL triage** — local URL parsing for hostname, scheme, port, path, IP literals, punycode and user-info indicators
-- **DNS lookup** — system DNS resolution
-- **Encode/decode** — URL and Base64 transformations
-- **Hash tools** — SHA-256, SHA-1 and MD5 of entered text, calculated locally
-- **Local case notes** — saved on the device
+- MainActivity — native Compose workspace with Home, Recon, Identity, Utilities and Cases sections.
+- ReconEngine — isolated lookup and local-analysis functions. Network operations are dispatched to an IO coroutine by the UI.
+- CaseStore — private app-local note storage using Android SharedPreferences and JSON. No account or cloud sync is required.
+
+## Available native tools
+
+### Online public-source lookups
+- DNS A/AAAA resolution using Android's system resolver.
+- Domain registration data through the public RDAP service.
+- Public IP allocation data through RDAP (private/local addresses are rejected).
+- Certificate Transparency names from crt.sh.
+- TLS certificate subject, issuer, validity dates and basic endpoint response.
+- Public GitHub username profile lookup using the GitHub public API.
+- Email syntax and domain A/AAAA check (does not verify mailbox existence).
+
+### Offline tools
+- URL structure inspection without contacting the target.
+- SHA-256, SHA-1 and MD5 text hashes.
+- Base64 encode/decode.
+- URL encode/decode.
+- Case notes stored locally on the device.
 
 ## Build
 
-GitHub Actions builds a debug APK on pushes to `main`. Download it from the workflow run's **Artifacts** section.
+GitHub Actions builds a debug APK. Pushes and pull requests to main trigger CI; use the workflow's Actions page to inspect build output and download the APK artifact.
 
-## Notes and responsible use
+## Privacy and responsible use
 
-Many OSINT tools from existing GitHub projects (for example, username-search and reconnaissance frameworks) are command-line Python or server-side tools, not Android libraries. OpenTrail uses its own Kotlin implementation of compatible public-source workflows rather than copying whole codebases into the app. Check the original projects' licences before reusing their code.
+OpenTrail does not require an account, analytics SDK, or paid API key. Local utility inputs and case notes remain in app storage. Online lookup tools send only the query needed to the named public service. Do not submit sensitive personal information without a lawful basis. Public records can be incomplete or outdated, and profile matches are not proof of identity.
 
-Search shortcuts open external websites and rely on their public indexes; they do not scrape sites, bypass logins, or access private accounts. Search results may be incomplete or incorrectly attributed. DNS results reflect the current network and are not proof a domain is safe. Use public information and systems you are authorised to investigate.
+Use public information lawfully and assess only systems you are authorised to investigate. OpenTrail does not bypass logins or access private accounts.
